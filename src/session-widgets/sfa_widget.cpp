@@ -736,8 +736,19 @@ void SFAWidget::initFaceAuth()
     btn->setFocusPolicy(Qt::NoFocus);
     btn->setObjectName("FaceAuthBtn");
     m_authButtons.insert(AT_Face, btn);
+    if (!isCameraAvailable()) {
+        btn->setEnabled(false);
+    }
     connect(btn, &ButtonBoxButton::toggled, this, [this](const bool checked) {
         if (checked) {
+            if (!isCameraAvailable()) {
+                replaceWidget(m_faceAuth);
+                m_biometricAuthState->setText(tr("Camera not enabled"));
+                m_biometricAuthState->show();
+                setBioAuthStateVisible(m_faceAuth, true);
+                m_lockButton->setEnabled(false);
+                return;
+            }
             replaceWidget(m_faceAuth);
             setBioAuthStateVisible(m_faceAuth, true);
             if (m_faceAuth->authState() != AS_Success) {
@@ -1534,6 +1545,14 @@ void SFAWidget::chooseAuthType(const AuthFlags authFlags)
         // 防呆处理，排除异常情况
         if (!(authFlags & m_currentAuthType) || m_currentAuthType == AT_All || !m_authButtons.contains(m_currentAuthType))
             m_currentAuthType = m_authButtons.firstKey();
+        // 摄像头不可用时跳过人脸认证，回退到密码认证
+        if (m_currentAuthType == AT_Face && !isCameraAvailable()) {
+            qCInfo(DDE_SHELL) << "Camera not available, skip face auth";
+            if (m_authButtons.contains(AT_Password))
+                m_currentAuthType = AT_Password;
+            else
+                m_currentAuthType = m_authButtons.firstKey();
+        }
     } while(0);
 
     qCInfo(DDE_SHELL) << "Change auth type:" << m_currentAuthType;

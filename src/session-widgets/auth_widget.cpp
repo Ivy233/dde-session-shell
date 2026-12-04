@@ -19,6 +19,7 @@
 #include "dconfig_helper.h"
 
 #include <DFontSizeManager>
+#include <QDir>
 
 const int BlurRadius = 15;
 const int BlurTransparency = 70;
@@ -609,4 +610,12 @@ void AuthWidget::updatePasswordErrortipUi()
     if (m_passwordAuth && m_passwordAuth->canShowPasswrodErrorTip()) {
         m_passwordAuth->updatePasswrodErrorTipUi();
     }
+}
+
+bool AuthWidget::isCameraAvailable()
+{
+    QDir devDir(QStringLiteral("/dev"));
+    devDir.setNameFilters({QStringLiteral("video*")});
+    devDir.setFilter(QDir::System);
+    return !devDir.entryList().isEmpty();
 }

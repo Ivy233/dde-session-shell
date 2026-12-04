@@ -172,6 +172,8 @@ protected:
     int calcCurrentHeight(const int height) const;
     void terminalLockedChanged(bool locked);
 
+    static bool isCameraAvailable();
+
 protected Q_SLOTS:
     void updateBlurEffectGeometry();
     void onNoPasswordLoginChanged(bool noPassword);

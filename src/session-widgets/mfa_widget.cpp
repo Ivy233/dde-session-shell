@@ -359,6 +359,10 @@ void MFAWidget::initFaceAuth()
     m_authLayout->insertWidget(m_index, m_faceAuth);
 
     connect(m_faceAuth, &AuthFace::activeAuth, this, [this] {
+        if (!isCameraAvailable()) {
+            m_faceAuth->setAuthState(AS_Ended, "Camera not available");
+            return;
+        }
         emit requestStartAuthentication(m_model->currentUser()->name(), AT_Face);
     });
     connect(m_faceAuth, &AuthFace::authFinished, this, [this](const AuthState state) {
